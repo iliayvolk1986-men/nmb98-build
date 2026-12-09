@@ -79,8 +79,9 @@ jobs:
           EOF
           python3 prep.py
 
-      - name: Build APK
+      - name: Patch buildozer build-tools and Build APK
         run: |
+          find /home /usr /root -name "android.py" -path "*buildozer*" -exec sed -i 's/38.0.0rc1/34.0.0/g' {} + 2>/dev/null || true
           yes | buildozer android debug
 
       - name: Upload APK
@@ -88,4 +89,3 @@ jobs:
         with:
           name: nmb98-apk
           path: bin/*.apk
-
