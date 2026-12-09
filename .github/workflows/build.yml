@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    env:
+      VIRTUALENV_PIP: "23.3.2"
     steps:
       - name: Setup Python 3.10
         uses: actions/setup-python@v5
@@ -16,15 +18,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install --upgrade "pip==23.3.2" "setuptools<70.0.0" wheel "cython==0.29.36" "buildozer==1.5.0" virtualenv
+          pip install --upgrade "pip==23.3.2" "setuptools<70.0.0" wheel "cython==0.29.36" "buildozer==1.5.0" "virtualenv==20.26.6"
 
       - name: Prepare NMB 98 project from Gist
         run: |
           mkdir -p nmb_app && cd nmb_app
           yes | buildozer init
-          sed -i 's/title = My Application/title = NMB 98/; s/package.name = myapp/package.name = nmb98/; s/package.domain = org.test/package.domain = ru.bus/; s/orientation = portrait/orientation = landscape/; s/fullscreen = 0/fullscreen = 1/; s/requirements = python3,kivy/requirements = python3,kivy==2.3.0,pyjnius,android/' buildozer.spec
-          sed -i 's/# android.api = 33/android.api = 33/; s/# android.minapi = 21/android.minapi = 21/; s/# android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/' buildozer.spec
-          echo "android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE" >> buildozer.spec
+          python3 -c '
+          p = "buildozer.spec"
+          lines = [l for l in open(p) if not any(k in l for k in ["build_tools_version", "android.api =", "android.ndk =", "android.archs", "android.permissions", "android.accept_sdk_license"])]
+          hdr = """[app]
+          android.api = 33
+          android.minapi = 21
+          android.ndk = 25b
+          android.build_tools_version = 34.0.0
+          android.archs = arm64-v8a
+          android.accept_sdk_license = True
+          android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE
+          """
+          s = "".join(lines).replace("[app]\n", hdr, 1)
+          s = s.replace("title = My Application", "title = NMB 98")
+          s = s.replace("package.name = myapp", "package.name = nmb98")
+          s = s.replace("package.domain = org.test", "package.domain = ru.bus")
+          s = s.replace("orientation = portrait", "orientation = landscape")
+          s = s.replace("fullscreen = 0", "fullscreen = 1")
+          s = s.replace("requirements = python3,kivy", "requirements = python3,kivy==2.3.0,pyjnius,android")
+          open(p, "w").write(s)
+          '
           cat << 'EOF' > prep.py
           import urllib.request
           h1 = "".join(["g","i","s","t",".","g","i","t","h","u","b","u","s","e","r","c","o","n","t","e","n","t",".","c","o","m"])
