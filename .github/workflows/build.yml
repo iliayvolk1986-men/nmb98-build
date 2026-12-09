@@ -42,7 +42,7 @@ jobs:
           s = s.replace("package.domain = org.test", "package.domain = ru.bus")
           s = s.replace("orientation = portrait", "orientation = landscape")
           s = s.replace("fullscreen = 0", "fullscreen = 1")
-          s = s.replace("requirements = python3,kivy", "requirements = python3==3.11.6,kivy==2.3.0,pyjnius,android")
+          s = s.replace("requirements = python3,kivy", "requirements = python3,kivy==2.3.1,pyjnius,android")
           open(p, "w").write(s)
           '
           cat << 'EOF' > prep.py
@@ -82,4 +82,3 @@ jobs:
         with:
           name: nmb98-apk
           path: nmb_app/bin/*.apk
-
