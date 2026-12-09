@@ -37,7 +37,7 @@ jobs:
               elif s.startswith("fullscreen ="):
                   new_lines.append("fullscreen = 1\n")
               elif s.startswith("requirements ="):
-                  new_lines.append("requirements = python3,kivy,pyjnius,android\n")
+                  new_lines.append("requirements = python3,kivy,pyjnius,android,charset-normalizer==3.3.2\n")
               elif "android.archs =" in s:
                   new_lines.append("android.archs = arm64-v8a\n")
               elif "android.permissions =" in s:
