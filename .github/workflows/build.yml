@@ -24,8 +24,8 @@ jobs:
           sed -i 's/# android.permissions = INTERNET/android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE/' buildozer.spec
           sed -i 's/# android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
           sed -i 's/# android.api = 31/android.api = 34/' buildozer.spec
-          sed -i 's/# android.build_tools = .*/android.build_tools = 34.0.0/' buildozer.spec
-          grep -q "^android.build_tools" buildozer.spec || sed -i '/\[app\]/a android.build_tools = 34.0.0' buildozer.spec
+          sed -i '/android\.build_tools/d' buildozer.spec
+          sed -i '/\[app\]/a android.build_tools = 34.0.0' buildozer.spec
 
           cat << 'EOF' > prep.py
           import urllib.request
