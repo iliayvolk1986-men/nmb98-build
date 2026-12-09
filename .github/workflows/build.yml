@@ -17,15 +17,6 @@ jobs:
 
           cat << 'EOF' > prep.py
           import urllib.request
-          import buildozer.targets.android as b_android
-
-          # Железно патчим сам buildozer по его точному пути
-          p_and = b_android.__file__
-          txt = open(p_and, "r", encoding="utf-8").read()
-          txt = txt.replace("38.0.0rc1", "34.0.0")
-          txt = txt.replace("max(packages)", "'34.0.0'")
-          open(p_and, "w", encoding="utf-8").write(txt)
-          print("PATCHED:", p_and)
 
           with open("buildozer.spec", "r", encoding="utf-8") as f:
               lines = f.readlines()
@@ -57,8 +48,6 @@ jobs:
                   new_lines.append("android.api = 34\n")
               else:
                   new_lines.append(line)
-                  if s == "[app]":
-                      new_lines.append("android.build_tools = 34.0.0\n")
 
           with open("buildozer.spec", "w", encoding="utf-8") as f:
               f.writelines(new_lines)
@@ -88,8 +77,15 @@ jobs:
           EOF
           python3 prep.py
 
-      - name: Build APK
+      - name: Fix SDK 38.0.0rc1 bug and Build APK
         run: |
+          yes | buildozer android debug || true
+          SDK_BIN="/github/home/.buildozer/android/platform/android-sdk/tools/bin"
+          if [ -f "$SDK_BIN/sdkmanager" ] && [ ! -f "$SDK_BIN/sdkmanager.real" ]; then
+            mv "$SDK_BIN/sdkmanager" "$SDK_BIN/sdkmanager.real"
+            printf '#!/bin/bash\nargs=()\nfor a in "$@"; do args+=("${a//38.0.0rc1/34.0.0}"); done\nexec "%s/sdkmanager.real" "${args[@]}"\n' "$SDK_BIN" > "$SDK_BIN/sdkmanager"
+            chmod +x "$SDK_BIN/sdkmanager"
+          fi
           yes | buildozer android debug
 
       - name: Upload APK
