@@ -7,13 +7,26 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
+
       - name: Prepare NMB 98 project from Gist
         run: |
           pip install --upgrade "pip==23.3.2" "setuptools<70.0.0" wheel "cython==0.29.36" "buildozer==1.5.0" virtualenv
           yes | buildozer init
-          sed -i 's/title = My Application/title = NMB 98/; s/package.name = myapp/package.name = nmb98/; s/package.domain = org.test/package.domain = ru.bus/; s/orientation = portrait/orientation = landscape/; s/fullscreen = 0/fullscreen = 1/; s/requirements = python3,kivy/requirements = python3,kivy,pyjnius,android/' buildozer.spec
+          sed -i 's/title = My Application/title = NMB 98/' buildozer.spec
+          sed -i 's/package.name = myapp/package.name = nmb98/' buildozer.spec
+          sed -i 's/package.domain = org.test/package.domain = ru.bus/' buildozer.spec
+          sed -i 's/orientation = portrait/orientation = landscape/' buildozer.spec
+          sed -i 's/fullscreen = 0/fullscreen = 1/' buildozer.spec
+          sed -i 's/requirements = python3,kivy/requirements = python3,kivy,pyjnius,android/' buildozer.spec
           sed -i 's/# android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/' buildozer.spec
-          echo "android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE" >> buildozer.spec
+          sed -i 's/# android.permissions = INTERNET/android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE/' buildozer.spec
+          sed -i 's/# android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
+          sed -i 's/# log_level = 2/log_level = 2/' buildozer.spec
+
           cat << 'EOF' > prep.py
           import urllib.request
           h1 = "".join(["g","i","s","t",".","g","i","t","h","u","b","u","s","e","r","c","o","n","t","e","n","t",".","c","o","m"])
@@ -41,21 +54,12 @@ jobs:
           EOF
           python3 prep.py
 
-      - name: Build with Buildozer Action
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          buildozer_version: stable
-          command: buildozer android debug
-
-      - name: Show error reason if failed
-        if: failure()
+      - name: Build APK
         run: |
-          echo "=== ПОСЛЕДНИЕ ОШИБКИ СБОРКИ ==="
-          grep -i -E "error:|exception:|traceback|failed to|no matching" .buildozer/android/platform/build-*/logs/* 2>/dev/null | tail -n 20 || true
+          yes | buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: nmb98-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
