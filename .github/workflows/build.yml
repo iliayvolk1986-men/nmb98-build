@@ -14,21 +14,46 @@ jobs:
       - name: Prepare NMB 98 project from Gist
         run: |
           yes | buildozer init
-          sed -i 's/title = My Application/title = NMB 98/' buildozer.spec
-          sed -i 's/package.name = myapp/package.name = nmb98/' buildozer.spec
-          sed -i 's/package.domain = org.test/package.domain = ru.bus/' buildozer.spec
-          sed -i 's/orientation = portrait/orientation = landscape/' buildozer.spec
-          sed -i 's/fullscreen = 0/fullscreen = 1/' buildozer.spec
-          sed -i 's/requirements = python3,kivy/requirements = python3,kivy,pyjnius,android/' buildozer.spec
-          sed -i 's/# android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/' buildozer.spec
-          sed -i 's/# android.permissions = INTERNET/android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE/' buildozer.spec
-          sed -i 's/# android.accept_sdk_license = False/android.accept_sdk_license = True/' buildozer.spec
-          sed -i 's/# android.api = 31/android.api = 34/' buildozer.spec
-          sed -i '/android\.build_tools/d' buildozer.spec
-          sed -i '/\[app\]/a android.build_tools = 34.0.0' buildozer.spec
 
           cat << 'EOF' > prep.py
           import urllib.request
+
+          with open("buildozer.spec", "r", encoding="utf-8") as f:
+              lines = f.readlines()
+
+          new_lines = []
+          for line in lines:
+              s = line.strip()
+              if "android.build_tools" in s:
+                  continue
+              if s.startswith("title ="):
+                  new_lines.append("title = NMB 98\n")
+              elif s.startswith("package.name ="):
+                  new_lines.append("package.name = nmb98\n")
+              elif s.startswith("package.domain ="):
+                  new_lines.append("package.domain = ru.bus\n")
+              elif s.startswith("orientation ="):
+                  new_lines.append("orientation = landscape\n")
+              elif s.startswith("fullscreen ="):
+                  new_lines.append("fullscreen = 1\n")
+              elif s.startswith("requirements ="):
+                  new_lines.append("requirements = python3,kivy,pyjnius,android\n")
+              elif "android.archs =" in s:
+                  new_lines.append("android.archs = arm64-v8a\n")
+              elif "android.permissions =" in s:
+                  new_lines.append("android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE\n")
+              elif "android.accept_sdk_license =" in s:
+                  new_lines.append("android.accept_sdk_license = True\n")
+              elif "android.api =" in s and not "minapi" in s:
+                  new_lines.append("android.api = 34\n")
+              else:
+                  new_lines.append(line)
+                  if s == "[app]":
+                      new_lines.append("android.build_tools = 34.0.0\n")
+
+          with open("buildozer.spec", "w", encoding="utf-8") as f:
+              f.writelines(new_lines)
+
           h1 = "".join(["g","i","s","t",".","g","i","t","h","u","b","u","s","e","r","c","o","n","t","e","n","t",".","c","o","m"])
           u = f"https://{h1}/iliayvolk1986-men/3b3d41c4f50b956871bf95044373c4a6/raw/app.py"
           code = urllib.request.urlopen(u).read().decode("utf-8").replace("nxt in gd and", "nxt in gd[3] and")
@@ -63,3 +88,4 @@ jobs:
         with:
           name: nmb98-apk
           path: bin/*.apk
+
