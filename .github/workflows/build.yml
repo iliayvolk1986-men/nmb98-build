@@ -11,8 +11,8 @@ jobs:
         run: |
           pip install --upgrade "pip==23.3.2" "setuptools<70.0.0" wheel "cython==0.29.36" "buildozer==1.5.0" virtualenv
           yes | buildozer init
-          sed -i 's/title = My Application/title = NMB 98/; s/package.name = myapp/package.name = nmb98/; s/package.domain = org.test/package.domain = ru.bus/; s/orientation = portrait/orientation = landscape/; s/fullscreen = 0/fullscreen = 1/; s/requirements = python3,kivy/requirements = python3,kivy==2.3.0,pyjnius,android/' buildozer.spec
-          sed -i 's/# android.api = 33/android.api = 33/; s/# android.minapi = 21/android.minapi = 21/; s/# android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/' buildozer.spec
+          sed -i 's/title = My Application/title = NMB 98/; s/package.name = myapp/package.name = nmb98/; s/package.domain = org.test/package.domain = ru.bus/; s/orientation = portrait/orientation = landscape/; s/fullscreen = 0/fullscreen = 1/; s/requirements = python3,kivy/requirements = python3,kivy,pyjnius,android/' buildozer.spec
+          sed -i 's/# android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/' buildozer.spec
           echo "android.permissions = INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_WIFI_STATE, ACCESS_NETWORK_STATE, BLUETOOTH, BLUETOOTH_CONNECT, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE" >> buildozer.spec
           cat << 'EOF' > prep.py
           import urllib.request
@@ -47,6 +47,12 @@ jobs:
         with:
           buildozer_version: stable
           command: buildozer android debug
+
+      - name: Show error reason if failed
+        if: failure()
+        run: |
+          echo "=== ПОСЛЕДНИЕ ОШИБКИ СБОРКИ ==="
+          grep -i -E "error:|exception:|traceback|failed to|no matching" .buildozer/android/platform/build-*/logs/* 2>/dev/null | tail -n 20 || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
