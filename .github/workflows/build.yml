@@ -37,7 +37,7 @@ jobs:
               elif s.startswith("fullscreen ="):
                   new_lines.append("fullscreen = 1\n")
               elif s.startswith("requirements ="):
-                  new_lines.append("requirements = python3,kivy,pyjnius,android,charset-normalizer==3.3.2\n")
+                  new_lines.append("requirements = python3,kivy,pyjnius,android,charset_normalizer==3.3.2\n")
               elif "android.archs =" in s:
                   new_lines.append("android.archs = arm64-v8a\n")
               elif "android.permissions =" in s:
@@ -78,6 +78,8 @@ jobs:
           python3 prep.py
 
       - name: Fix SDK 38.0.0rc1 bug and Build APK
+        env:
+          PIP_NO_BINARY: charset-normalizer,charset_normalizer
         run: |
           yes | buildozer android debug || true
           SDK_BIN="/github/home/.buildozer/android/platform/android-sdk/tools/bin"
@@ -86,6 +88,7 @@ jobs:
             printf '#!/bin/bash\nargs=()\nfor a in "$@"; do args+=("${a//38.0.0rc1/34.0.0}"); done\nexec "%s/sdkmanager.real" "${args[@]}"\n' "$SDK_BIN" > "$SDK_BIN/sdkmanager"
             chmod +x "$SDK_BIN/sdkmanager"
           fi
+          find .buildozer -path "*recipes/charset_normalizer*" -name "__init__.py" -exec sed -i "s/version = .*/version = '3.3.2'/g" {} + 2>/dev/null || true
           yes | buildozer android debug
 
       - name: Upload APK
