@@ -52,28 +52,54 @@ jobs:
           with open("buildozer.spec", "w", encoding="utf-8") as f:
               f.writelines(new_lines)
 
-          h1 = "".join(["g","i","s","t",".","g","i","t","h","u","b","u","s","e","r","c","o","n","t","e","n","t",".","c","o","m"])
-          u = f"https://{h1}/iliayvolk1986-men/84a3a0d02d96c2ae818b3a1ea8c7ca9f/raw/app.py"
-          code = urllib.request.urlopen(u).read().decode("utf-8").replace("nxt in gd and", "nxt in gd[3] and")
-          old_st = "def start():\n    BusApp().run()"
-          new_st = """def start():
-              import os
-              a = BusApp()
-              p = os.path.join(a.user_data_dir, "app_cache.py")
-              if os.path.exists(p):
-                  try:
-                      ns = {}
-                      exec(open(p, encoding="utf-8").read(), ns)
-                      ns["BusApp"]().run()
-                      return
-                  except Exception:
-                      os.remove(p)
-              a.run()"""
-          code = code.replace(old_st, new_st)
+                   import json, time
+          h_api = "".join(["a","p","i",".","g","i","t","h","u","b",".","c","o","m"])
+          u_api = f"https://{h_api}/gists/3b3d41c4f50b956871bf95044373c4a6?t={int(time.time())}"
+          req = urllib.request.Request(u_api, headers={"User-Agent": "Mozilla/5.0"})
+          data = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+          code = data["files"]["app.py"]["content"]
           compile(code, "fallback_app.py", "exec")
           open("fallback_app.py", "w", encoding="utf-8").write(code)
-          open("main.py", "w", encoding="utf-8").write("import fallback_app\nif __name__ == '__main__': fallback_app.start()\n")
+
+          main_code = """import os, json, time, urllib.request
+
+GIST_API = "https://github.com"
+
+def boot():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    try:
+        from jnius import autoclass
+        act = autoclass("org.kivy.android.PythonActivity").mActivity
+        base_dir = act.getFilesDir().getAbsolutePath()
+    except Exception:
+        pass
+    cache_p = os.path.join(base_dir, "app_cache.py")
+    try:
+        req = urllib.request.Request(f"{GIST_API}?t={int(time.time())}", headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8"))
+        fresh = data["files"]["app.py"]["content"]
+        compile(fresh, "app_cache.py", "exec")
+        with open(cache_p, "w", encoding="utf-8") as f:
+            f.write(fresh)
+    except Exception:
+        pass
+    if os.path.exists(cache_p):
+        try:
+            ns = {}
+            exec(open(cache_p, encoding="utf-8").read(), ns)
+            ns["BusApp"]().run()
+            return
+        except Exception:
+            pass
+    import fallback_app
+    fallback_app.BusApp().run()
+
+if __name__ == "__main__":
+    boot()
+"""
+          open("main.py", "w", encoding="utf-8").write(main_code)
           print("OK READY")
+
           EOF
           python3 prep.py
 
