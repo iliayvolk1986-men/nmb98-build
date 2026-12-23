@@ -16,7 +16,7 @@ jobs:
           yes | buildozer init
 
           cat << 'EOF' > prep.py
-          import json, time, urllib.request
+          import json, textwrap, time, urllib.request
 
           with open("buildozer.spec", "r", encoding="utf-8") as f:
               lines = f.readlines()
@@ -56,7 +56,7 @@ jobs:
           u_api = f"https://{h_api}/gists/84a3a0d02d96c2ae818b3a1ea8c7ca9f?t={int(time.time())}"
           req = urllib.request.Request(u_api, headers={"User-Agent": "Mozilla/5.0"})
           data = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
-          code = data["files"]["app.py"]["content"]
+          code = data["files"]["app.py"]["content"].expandtabs(4)
           compile(code, "fallback_app.py", "exec")
           open("fallback_app.py", "w", encoding="utf-8").write(code)
 
@@ -77,7 +77,7 @@ jobs:
               try:
                   req = urllib.request.Request(f"{GIST_API}?t={int(time.time())}", headers={"User-Agent": "Mozilla/5.0"})
                   data = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8"))
-                  fresh = data["files"]["app.py"]["content"]
+                  fresh = data["files"]["app.py"]["content"].expandtabs(4)
                   compile(fresh, "app_cache.py", "exec")
                   with open(cache_p, "w", encoding="utf-8") as f:
                       f.write(fresh)
@@ -97,16 +97,15 @@ jobs:
           if __name__ == "__main__":
               boot()
           '''
-          import textwrap
           open("main.py", "w", encoding="utf-8").write(textwrap.dedent(main_code))
           print("OK READY")
           EOF
           python3 prep.py
 
-     - name: Fix SDK 38.0.0rc1 bug and Build APK
-       env:
-         PIP_NO_BINARY: charset-normalizer,charset_normalizer
-       run: |
+      - name: Fix SDK 38.0.0rc1 bug and Build APK
+        env:
+          PIP_NO_BINARY: charset-normalizer,charset_normalizer
+        run: |
           yes | buildozer android debug || true
           SDK_BIN="/github/home/.buildozer/android/platform/android-sdk/tools/bin"
           if [ -f "$SDK_BIN/sdkmanager" ] && [ ! -f "$SDK_BIN/sdkmanager.real" ]; then
@@ -117,7 +116,6 @@ jobs:
           yes | "$SDK_BIN/sdkmanager" "build-tools;34.0.0" || true
           find .buildozer -path "*recipes/charset_normalizer*" -name "__init__.py" -exec sed -i "s/version = .*/version = '3.3.2'/g" {} + 2>/dev/null || true
           yes | buildozer android debug
-
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
